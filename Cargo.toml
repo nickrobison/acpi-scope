@@ -1,0 +1,10 @@
+[package]
+name = "acpi-scope"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gtk4 = { version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_7"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time"] }
+glib = { version = "0.20", features = ["v2_82"] }

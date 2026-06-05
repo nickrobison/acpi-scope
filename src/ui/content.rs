@@ -1,6 +1,7 @@
 use adw::prelude::*;
+use adw::StatusPage;
 use gtk4::{
-    Label, Overlay, ScrolledWindow, TextMark, TextView, TextBuffer,
+    Label, ScrolledWindow, Stack, TextMark, TextView, TextBuffer,
 };
 
 #[derive(Clone)]
@@ -8,19 +9,14 @@ pub struct ContentArea {
     pub header_label: Label,
     pub text_buffer: TextBuffer,
     pub text_view: TextView,
+    pub stack: Stack,
     #[allow(dead_code)]
-    pub scrolled_window: ScrolledWindow,
-    #[allow(dead_code)]
-    pub placeholder: Label,
-    #[allow(dead_code)]
-    pub overlay: Overlay,
+    pub status_page: StatusPage,
 }
 
 pub fn create_content_area() -> ContentArea {
     let header_label = Label::new(None);
-    header_label.set_margin_top(6);
-    header_label.set_margin_bottom(6);
-    header_label.set_margin_start(12);
+    header_label.add_css_class("heading");
 
     let scrolled_window = ScrolledWindow::new();
     let text_buffer = TextBuffer::new(None);
@@ -29,22 +25,22 @@ pub fn create_content_area() -> ContentArea {
     text_view.set_monospace(true);
     scrolled_window.set_child(Some(&text_view));
 
-    let placeholder = Label::new(Some("No table loaded"));
-    placeholder.set_halign(gtk4::Align::Center);
-    placeholder.set_valign(gtk4::Align::Center);
-    placeholder.set_vexpand(true);
+    let status_page = StatusPage::new();
+    status_page.set_title("No Table Loaded");
+    status_page.set_description(Some("Open an ACPI table file to begin"));
+    status_page.set_icon_name(Some("document-open-symbolic"));
 
-    let overlay = Overlay::new();
-    overlay.set_child(Some(&scrolled_window));
-    overlay.add_overlay(&placeholder);
+    let stack = Stack::new();
+    stack.add_titled(&status_page, Some("empty"), "Empty");
+    stack.add_titled(&scrolled_window, Some("content"), "Content");
+    stack.set_visible_child(&status_page);
 
     ContentArea {
         header_label,
         text_buffer,
         text_view,
-        scrolled_window,
-        placeholder,
-        overlay,
+        stack,
+        status_page,
     }
 }
 
@@ -58,8 +54,14 @@ impl ContentArea {
         }
     }
 
-    #[allow(dead_code)]
     pub fn set_loaded(&self, loaded: bool) {
-        self.placeholder.set_visible(!loaded);
+        let child = if loaded {
+            self.stack.child_by_name("content")
+        } else {
+            self.stack.child_by_name("empty")
+        };
+        if let Some(ref child) = child {
+            self.stack.set_visible_child(child);
+        }
     }
 }

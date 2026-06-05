@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use adw::{Application, ApplicationWindow, NavigationPage};
+use adw::{Application, ApplicationWindow, HeaderBar, NavigationPage, ToolbarView};
 use glib::object::Cast;
 use gtk4::{FileDialog, Orientation};
 
@@ -22,28 +22,38 @@ pub fn setup_async_ui(app: &Application) {
         .title("acpi-scope")
         .build();
 
-    let header_bar = crate::ui::header::create_header_bar(app);
+    // Main toolbar integrates header bar + split view
+    let main_toolbar = ToolbarView::new();
+    let (main_header, open_button) = crate::ui::header::create_header_bar(app);
+    main_toolbar.add_top_bar(&main_header);
 
     let namespace_tree = Rc::new(NamespaceTree::new());
     let content = create_content_area();
 
-    // Breadcrumb bar
+    // --- Content panel (right side) ---
     let breadcrumb_box = gtk4::Box::new(Orientation::Horizontal, 0);
     set_breadcrumb(&breadcrumb_box, &[]);
 
-    // Right panel: breadcrumb + DSL text (overlay wraps scrolled_window)
-    let right_panel = gtk4::Box::new(Orientation::Vertical, 0);
-    right_panel.append(&breadcrumb_box);
-    right_panel.append(&content.header_label);
-    right_panel.append(&content.overlay);
+    let content_toolbar = ToolbarView::new();
+    let content_header = HeaderBar::new();
+    content_header.set_show_title(false);
 
-    // Sidebar panel: search entry + tree
+    let content_title = gtk4::Box::new(Orientation::Vertical, 0);
+    content_title.set_valign(gtk4::Align::Center);
+    content_title.append(&breadcrumb_box);
+    content_title.append(&content.header_label);
+
+    content_header.set_title_widget(Some(&content_title));
+    content_toolbar.add_top_bar(&content_header);
+    content_toolbar.set_content(Some(&content.stack));
+
+    // --- Sidebar panel (left side) ---
     let sidebar_panel = gtk4::Box::new(Orientation::Vertical, 0);
     sidebar_panel.append(&namespace_tree.search_entry);
     sidebar_panel.append(&namespace_tree.scrolled_window);
 
     let sidebar_page = NavigationPage::new(&sidebar_panel, "Namespaces");
-    let content_page = NavigationPage::new(&right_panel, "DSL Source");
+    let content_page = NavigationPage::new(&content_toolbar, "DSL Source");
 
     // Wire search entry filtering
     let tree_filter = Rc::clone(&namespace_tree);
@@ -61,10 +71,8 @@ pub fn setup_async_ui(app: &Application) {
     split_view.set_min_sidebar_width(220.0);
     split_view.set_max_sidebar_width(350.0);
 
-    let vbox = gtk4::Box::new(Orientation::Vertical, 0);
-    window.set_content(Some(&vbox));
-    vbox.append(&header_bar.0);
-    vbox.append(&split_view);
+    main_toolbar.set_content(Some(&split_view));
+    window.set_content(Some(&main_toolbar));
 
     // File dialog
     let file_dialog = FileDialog::builder()
@@ -74,7 +82,7 @@ pub fn setup_async_ui(app: &Application) {
 
     let text_buffer = content.text_buffer.clone();
     handle_file_selection(
-        &header_bar.1,
+        &open_button,
         file_dialog,
         &window,
         content.header_label.clone(),
@@ -107,7 +115,6 @@ pub fn setup_async_ui(app: &Application) {
                         >()
                 {
                     content.scroll_to_line(ns_obj.line_number());
-                    // Update breadcrumb with path segments
                     let segments: Vec<String> = ns_obj
                         .full_path()
                         .split('.')

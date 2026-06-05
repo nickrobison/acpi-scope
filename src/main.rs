@@ -13,10 +13,7 @@ fn main() {
     let app = ui::setup_app();
 
     app.connect_activate(|app| {
-        match acpi::discover_tables() {
-            Ok(tables) => ui::setup_async_ui(app, tables),
-            Err(e) => eprintln!("Failed to discover ACPI tables: {}", e),
-        }
+        ui::setup_async_ui(app);
     });
 
     app.run();

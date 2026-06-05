@@ -3,6 +3,15 @@ use crate::error::{AcpiError, Result};
 use std::path::Path;
 use std::process::Child;
 
+pub fn is_valid_acpi_signature(data: &[u8]) -> bool {
+    if data.len() < 4 {
+        return false;
+    }
+    let sig = &data[0..4];
+    // Check all 4 bytes are printable ASCII (uppercase letters and digits)
+    sig.iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+}
+
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
 pub struct TableHeader {
@@ -160,6 +169,7 @@ pub fn find_osi_calls(dsl: &str) -> Vec<OsiCall> {
         .collect()
 }
 
+#[allow(dead_code)]
 pub fn discover_tables() -> Result<Vec<TableInfo>> {
     let base = Path::new("/sys/firmware/acpi/tables");
 
@@ -206,6 +216,7 @@ pub fn discover_tables() -> Result<Vec<TableInfo>> {
     Ok(tables)
 }
 
+#[allow(dead_code)]
 pub fn parse_oem_id(data: &[u8]) -> String {
     if data.len() >= 16 {
         String::from_utf8_lossy(&data[10..16]).into_owned()

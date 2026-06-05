@@ -38,13 +38,16 @@ Changed `start_disassembly` to use `Command::spawn()` which returns a `Child` ha
 ### Decision: Return empty string on missing DSL file
 Changed `read_disassembly_result` to return `Ok(String::new())` instead of an error when the DSL file doesn't exist, simplifying UI error handling.
 
-## Feature: Header Bar with Menu
+## Feature: File Picker for Table Selection
 
-### Decision: Embed HeaderBar in content layout
-`AdwApplicationWindow` does not support `set_titlebar()` - it manages its own header bar. Instead, placed the `HeaderBar` as the first child of a vertical `Box` that serves as the window content, making it appear as a header within the window.
+### Decision: Open button in HeaderBar follows GNOME Text Editor pattern
+Added "Open" button to the start side of the HeaderBar (primary action) for opening ACPI tables via file dialog. This matches the GNOME Text Editor menu pattern where "Open" is a prominent action.
 
-### Decision: Use PopoverMenu with flat buttons for menu
-Used `gtk4::Popover` containing a `ListBox` with `.flat` styled buttons for "About" and "Quit" actions. The flat button style combined with minimal margins provides a clean, menu-like appearance that matches libadwaita design patterns.
+### Decision: Native FileDialog for file selection
+Used `gtk4::FileDialog` (available in gtk4 v4_14) for native file picker experience. No parent window needed since AdwApplicationWindow handles dialog positioning differently.
 
-### Decision: Allow deprecated AboutWindow
-The libadwaita v0.9 crate still provides `AboutWindow` (deprecated in libadwaita 1.6+). Used `#[allow(deprecated)]` since upgrading to newer libadwaita isn't an option with the current gtk4 version constraints.
+### Decision: Byte-level ACPI signature validation
+Implemented `is_valid_acpi_signature()` that checks if first 4 bytes are uppercase ASCII letters (A-Z) or digits (0-9). This validates that the file is an ACPI table without requiring external libraries. If validation fails, shows error in header label.
+
+### Decision: Removed auto-discovery on startup
+Changed startup to show empty state with just the "Open" button. Users must explicitly open a file to load ACPI table data.

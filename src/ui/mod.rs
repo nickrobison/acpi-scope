@@ -1,3 +1,8 @@
+mod app;
+mod header;
+mod content;
+mod callbacks;
 mod window;
 
-pub use window::{setup_app, setup_async_ui};
+pub use app::setup_app;
+pub use window::setup_async_ui;

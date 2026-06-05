@@ -12,6 +12,9 @@ use crate::ui::content::create_content_area;
 use crate::ui::namespace_tree::NamespaceTree;
 
 pub fn setup_async_ui(app: &Application) {
+    adw::StyleManager::default()
+        .set_color_scheme(adw::ColorScheme::PreferLight);
+
     let window = ApplicationWindow::builder()
         .application(app)
         .default_width(1000)
@@ -28,11 +31,11 @@ pub fn setup_async_ui(app: &Application) {
     let breadcrumb_box = gtk4::Box::new(Orientation::Horizontal, 0);
     set_breadcrumb(&breadcrumb_box, &[]);
 
-    // Right panel: breadcrumb + DSL text
+    // Right panel: breadcrumb + DSL text (overlay wraps scrolled_window)
     let right_panel = gtk4::Box::new(Orientation::Vertical, 0);
     right_panel.append(&breadcrumb_box);
     right_panel.append(&content.header_label);
-    right_panel.append(&content.scrolled_window);
+    right_panel.append(&content.overlay);
 
     // Sidebar panel: search entry + tree
     let sidebar_panel = gtk4::Box::new(Orientation::Vertical, 0);
@@ -85,6 +88,7 @@ pub fn setup_async_ui(app: &Application) {
     let breadcrumb_box_clone = breadcrumb_box.clone();
     text_buffer.connect_changed(move |buf| {
         let text = buf.text(&buf.start_iter(), &buf.end_iter(), false);
+        content_clone.set_loaded(!text.is_empty());
         if !text.is_empty()
             && let Ok(root) = parse_namespace(&text)
             && let Some(sel) = tree_populate.populate(&root)

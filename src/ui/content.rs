@@ -8,6 +8,7 @@ pub struct ContentArea {
     pub header_label: Label,
     pub text_buffer: TextBuffer,
     pub text_view: TextView,
+    #[allow(dead_code)]
     pub scrolled_window: ScrolledWindow,
     #[allow(dead_code)]
     pub placeholder: Label,

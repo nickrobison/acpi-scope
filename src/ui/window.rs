@@ -73,6 +73,7 @@ pub fn setup_async_ui(app: &Application) {
     handle_file_selection(
         &header_bar.1,
         file_dialog,
+        &window,
         content.header_label.clone(),
         text_buffer.clone(),
     );

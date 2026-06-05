@@ -1,7 +1,12 @@
-use adw::Application;
+use adw::{Application, StyleManager};
 
 pub fn setup_app() -> Application {
-    Application::builder()
+    let app = Application::builder()
         .application_id("com.acpiscope.app")
-        .build()
+        .build();
+
+    StyleManager::default()
+        .set_color_scheme(adw::ColorScheme::PreferLight);
+
+    app
 }

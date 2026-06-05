@@ -18,7 +18,6 @@ pub fn set_breadcrumb(container: &Box, segments: &[String]) {
         }
         let btn = Button::with_label(segment);
         btn.add_css_class("flat");
-        btn.add_css_class("title-4");
         container.append(&btn);
     }
 

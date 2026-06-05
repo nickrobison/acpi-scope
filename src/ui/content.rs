@@ -1,8 +1,6 @@
-use adw::prelude::*;
 use adw::StatusPage;
-use gtk4::{
-    Label, ScrolledWindow, Stack, TextMark, TextView, TextBuffer,
-};
+use adw::prelude::*;
+use gtk4::{Label, ScrolledWindow, Stack, TextBuffer, TextMark, TextView};
 
 #[derive(Clone)]
 pub struct ContentArea {

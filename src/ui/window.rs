@@ -12,8 +12,7 @@ use crate::ui::content::create_content_area;
 use crate::ui::namespace_tree::NamespaceTree;
 
 pub fn setup_async_ui(app: &Application) {
-    adw::StyleManager::default()
-        .set_color_scheme(adw::ColorScheme::PreferLight);
+    adw::StyleManager::default().set_color_scheme(adw::ColorScheme::PreferLight);
 
     let window = ApplicationWindow::builder()
         .application(app)
@@ -107,13 +106,10 @@ pub fn setup_async_ui(app: &Application) {
             let breadcrumb = breadcrumb_box_clone.clone();
             sel.connect_selection_changed(move |sel, _, _| {
                 if let Some(selected) = sel.selected_item()
-                    && let Some(row) =
-                        selected.downcast_ref::<gtk4::TreeListRow>()
+                    && let Some(row) = selected.downcast_ref::<gtk4::TreeListRow>()
                     && let Some(item) = row.item()
                     && let Some(ns_obj) =
-                        item.downcast_ref::<
-                            crate::ui::namespace_tree::NsNodeObject,
-                        >()
+                        item.downcast_ref::<crate::ui::namespace_tree::NsNodeObject>()
                 {
                     content.scroll_to_line(ns_obj.line_number());
                     let segments: Vec<String> = ns_obj

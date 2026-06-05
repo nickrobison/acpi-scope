@@ -1,7 +1,7 @@
 mod acpi;
+mod error;
 mod messages;
 mod ui;
-mod error;
 
 use adw::prelude::*;
 use tokio::runtime::Runtime;

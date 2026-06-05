@@ -1,5 +1,5 @@
 use adw::prelude::*;
-use gtk4::{Label, Box, Button};
+use gtk4::{Box, Button, Label};
 
 pub fn clear_breadcrumb(container: &Box) {
     while let Some(child) = container.first_child() {

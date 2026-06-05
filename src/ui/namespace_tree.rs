@@ -2,8 +2,8 @@ use adw::prelude::*;
 use glib::object::Cast;
 use glib::subclass::types::ObjectSubclassIsExt;
 use gtk4::{
-    gio, ColumnView, ColumnViewColumn, Label, ListItem, ScrolledWindow,
-    SignalListItemFactory, SingleSelection, TreeExpander, TreeListModel, TreeListRow,
+    ColumnView, ColumnViewColumn, Label, ListItem, ScrolledWindow, SignalListItemFactory,
+    SingleSelection, TreeExpander, TreeListModel, TreeListRow, gio,
 };
 use std::cell::RefCell;
 
@@ -154,12 +154,12 @@ impl NamespaceTree {
 
             let item = tree_list_row.item();
             if let Some(ns_obj) = item.and_then(|i| i.downcast::<NsNodeObject>().ok()) {
-            if let Some(child) = expander.child()
-                && let Some(label) = child.downcast_ref::<Label>()
-            {
-                let prefix = type_prefix(&ns_obj.node_type());
-                label.set_text(&format!("{} {}", prefix, ns_obj.name()));
-            }
+                if let Some(child) = expander.child()
+                    && let Some(label) = child.downcast_ref::<Label>()
+                {
+                    let prefix = type_prefix(&ns_obj.node_type());
+                    label.set_text(&format!("{} {}", prefix, ns_obj.name()));
+                }
 
                 expander.set_hide_expander(ns_obj.children_count() == 0);
             }
@@ -224,8 +224,7 @@ impl NamespaceTree {
             }
         };
 
-        let tree_list_model =
-            TreeListModel::new(root_model, false, true, create_model_func);
+        let tree_list_model = TreeListModel::new(root_model, false, true, create_model_func);
 
         let sel = SingleSelection::new(Some(tree_list_model));
         self.column_view.set_model(Some(&sel));
@@ -236,7 +235,10 @@ impl NamespaceTree {
 fn node_or_child_matches(node: &NamespaceNode, query: &str) -> bool {
     let lower = query.to_lowercase();
     node.name.to_lowercase().contains(&lower)
-        || node.children.iter().any(|c| node_or_child_matches(c, query))
+        || node
+            .children
+            .iter()
+            .any(|c| node_or_child_matches(c, query))
 }
 
 fn filter_node(node: &NamespaceNode, query: &str) -> NamespaceNode {

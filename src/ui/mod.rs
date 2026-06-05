@@ -1,9 +1,9 @@
 mod app;
-mod header;
-mod content;
-mod callbacks;
-mod namespace_tree;
 mod breadcrumb;
+mod callbacks;
+mod content;
+mod header;
+mod namespace_tree;
 mod window;
 
 pub use app::setup_app;

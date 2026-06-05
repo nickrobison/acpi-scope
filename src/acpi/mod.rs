@@ -1,7 +1,7 @@
 pub mod namespace;
 
-use crate::messages::{OsiCall, TableInfo};
 use crate::error::{AcpiError, Result};
+use crate::messages::{OsiCall, TableInfo};
 use std::path::Path;
 use std::process::Child;
 
@@ -11,7 +11,8 @@ pub fn is_valid_acpi_signature(data: &[u8]) -> bool {
     }
     let sig = &data[0..4];
     // Check all 4 bytes are printable ASCII (uppercase letters and digits)
-    sig.iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+    sig.iter()
+        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
 }
 
 #[derive(Debug, Clone)]
@@ -125,10 +126,10 @@ pub fn format_hex_view(data: &[u8], bytes_per_line: usize) -> String {
 pub fn diff_tables(left: &str, right: &str) -> String {
     let left_lines: Vec<&str> = left.lines().collect();
     let right_lines: Vec<&str> = right.lines().collect();
-    
+
     let mut result = String::new();
     let max_lines = left_lines.len().max(right_lines.len());
-    
+
     for i in 0..max_lines {
         match (left_lines.get(i), right_lines.get(i)) {
             (Some(l), Some(r)) if l == r => {
@@ -158,7 +159,8 @@ pub fn find_osi_calls(dsl: &str) -> Vec<OsiCall> {
         .map(|(i, line)| {
             let start = i.saturating_sub(2);
             let end = (i + 3).min(dsl.lines().count());
-            let context = dsl.lines()
+            let context = dsl
+                .lines()
                 .skip(start)
                 .take(end - start)
                 .collect::<Vec<_>>()

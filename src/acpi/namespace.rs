@@ -229,7 +229,8 @@ pub fn parse_namespace(dsl: &str) -> Result<NamespaceNode> {
 
         // Process opening braces NOT associated with a declaration on this line
         // (i.e., bare `{` on its own line, closing a pending_parent)
-        if open_count > 0 && declared.is_none()
+        if open_count > 0
+            && declared.is_none()
             && let Some(pending) = pending_parent.take()
         {
             parent_stack.push(pending);

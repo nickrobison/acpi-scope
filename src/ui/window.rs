@@ -1,6 +1,7 @@
 use adw::prelude::*;
-use adw::{Application, ApplicationWindow};
-use gtk4::{Label, ListBox, ListBoxRow, Orientation, TextView, TextBuffer};
+use adw::{Application, ApplicationWindow, HeaderBar};
+use gtk4::{Label, ListBox, ListBoxRow, MenuButton, Orientation, TextView, TextBuffer};
+use gtk4::Popover;
 
 pub fn setup_app() -> Application {
     Application::builder()
@@ -15,6 +16,46 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
         .default_height(600)
         .title("acpi-scope")
         .build();
+
+    let header_bar = HeaderBar::new();
+    header_bar.set_title_widget(Some(&Label::new(Some("acpi-scope"))));
+
+    let menu_button = MenuButton::new();
+    menu_button.set_icon_name("open-menu-symbolic");
+    header_bar.pack_end(&menu_button);
+
+    let popover = Popover::new();
+    popover.set_parent(&menu_button);
+
+    let about_btn = gtk4::Button::with_label("About");
+    let quit_btn = gtk4::Button::with_label("Quit");
+
+    #[allow(deprecated)]
+    let about_window = adw::AboutWindow::builder()
+        .application_name("acpi-scope")
+        .version("0.1.0")
+        .developer_name("Placeholder text")
+        .license_type(gtk4::License::Gpl30)
+        .comments("ACPI table browser and disassembler")
+        .build();
+
+    let about_weak = about_window.clone();
+    about_btn.connect_clicked(move |_| {
+        about_weak.present();
+    });
+
+    let quit_weak = app.clone();
+    quit_btn.connect_clicked(move |_| {
+        quit_weak.quit();
+    });
+
+    let popover_box = gtk4::Box::new(Orientation::Vertical, 0);
+    popover.set_child(Some(&popover_box));
+    popover_box.append(&about_btn);
+    popover_box.append(&quit_btn);
+    menu_button.set_popover(Some(&popover));
+
+    window.set_titlebar(Some(&header_bar));
 
     let hbox = gtk4::Box::new(Orientation::Horizontal, 0);
     window.set_content(Some(&hbox));

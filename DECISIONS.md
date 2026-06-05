@@ -37,3 +37,11 @@ Changed `start_disassembly` to use `Command::spawn()` which returns a `Child` ha
 
 ### Decision: Return empty string on missing DSL file
 Changed `read_disassembly_result` to return `Ok(String::new())` instead of an error when the DSL file doesn't exist, simplifying UI error handling.
+
+## Feature: Header Bar with Menu
+
+### Decision: Use libadwaita HeaderBar with Popover
+Used `adw::HeaderBar` with a `MenuButton` containing a `gtk4::Popover` with simple button children for "About" and "Quit" actions. This provides the standard hamburger menu pattern while avoiding deprecated `AboutWindow` API issues - the `AboutWindow` is still used but marked with `#[allow(deprecated)]` in Cargo.toml.
+
+### Decision: Clone-based callbacks for action handlers
+Used simple `.clone()` on widgets (AboutWindow, Application) for the callback closures instead of the `clone!` macro, avoiding complexity while maintaining proper ownership semantics.

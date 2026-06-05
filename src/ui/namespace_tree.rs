@@ -5,6 +5,7 @@ use gtk4::{
     gio, ColumnView, ColumnViewColumn, Label, ListItem, ScrolledWindow,
     SignalListItemFactory, SingleSelection, TreeExpander, TreeListModel, TreeListRow,
 };
+use std::cell::RefCell;
 
 use crate::acpi::namespace::{NamespaceNode, NodeType};
 
@@ -120,6 +121,7 @@ pub struct NamespaceTree {
     pub column_view: ColumnView,
     pub scrolled_window: ScrolledWindow,
     pub search_entry: gtk4::SearchEntry,
+    root_node: RefCell<Option<NamespaceNode>>,
 }
 
 impl NamespaceTree {
@@ -179,10 +181,27 @@ impl NamespaceTree {
             column_view,
             scrolled_window,
             search_entry,
+            root_node: RefCell::new(None),
         }
     }
 
     pub fn populate(&self, root: &NamespaceNode) -> Option<SingleSelection> {
+        self.root_node.replace(Some(root.clone()));
+        self.build_model(root)
+    }
+
+    pub fn apply_filter(&self, query: &str) {
+        if let Some(ref root) = *self.root_node.borrow() {
+            if query.is_empty() {
+                self.build_model(root);
+            } else {
+                let filtered = filter_node(root, query);
+                self.build_model(&filtered);
+            }
+        }
+    }
+
+    fn build_model(&self, root: &NamespaceNode) -> Option<SingleSelection> {
         let root_store = gio::ListStore::new::<NsNodeObject>();
         for child in &root.children {
             root_store.append(&NsNodeObject::new(child.clone()));
@@ -211,5 +230,35 @@ impl NamespaceTree {
         let sel = SingleSelection::new(Some(tree_list_model));
         self.column_view.set_model(Some(&sel));
         Some(sel)
+    }
+}
+
+fn node_or_child_matches(node: &NamespaceNode, query: &str) -> bool {
+    let lower = query.to_lowercase();
+    node.name.to_lowercase().contains(&lower)
+        || node.children.iter().any(|c| node_or_child_matches(c, query))
+}
+
+fn filter_node(node: &NamespaceNode, query: &str) -> NamespaceNode {
+    let lower = query.to_lowercase();
+    let name_matches = node.name.to_lowercase().contains(&lower);
+
+    let filtered_children: Vec<NamespaceNode> = node
+        .children
+        .iter()
+        .filter(|c| node_or_child_matches(c, query))
+        .map(|c| filter_node(c, query))
+        .collect();
+
+    let keep = name_matches || !filtered_children.is_empty();
+
+    if keep {
+        NamespaceNode {
+            children: filtered_children,
+            ..node.clone()
+        }
+    } else {
+        // shouldn't be called since we already check node_or_child_matches
+        node.clone()
     }
 }

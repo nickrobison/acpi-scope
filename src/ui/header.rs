@@ -1,8 +1,8 @@
 #![allow(deprecated)]
 
 use adw::prelude::*;
-use adw::{ActionRow, Application, HeaderBar, PreferencesGroup};
-use gtk4::{Button, MenuButton, Popover};
+use adw::{ActionRow, Application, HeaderBar};
+use gtk4::{Button, ListBox, MenuButton, Popover};
 
 pub fn create_header_bar(app: &Application) -> (HeaderBar, Button) {
     let header_bar = HeaderBar::new();
@@ -16,10 +16,13 @@ pub fn create_header_bar(app: &Application) -> (HeaderBar, Button) {
     header_bar.pack_end(&menu_button);
 
     let popover = Popover::new();
-    let group = PreferencesGroup::new();
+    let list_box = ListBox::new();
+    list_box.set_selection_mode(gtk4::SelectionMode::None);
+    list_box.add_css_class("boxed-list");
 
     let about_row = ActionRow::new();
     about_row.set_title("About");
+    about_row.set_activatable(true);
     let app_about = app.clone();
     about_row.connect_activated(move |_| {
         let about = adw::AboutWindow::builder()
@@ -32,17 +35,18 @@ pub fn create_header_bar(app: &Application) -> (HeaderBar, Button) {
         about.set_transient_for(app_about.active_window().as_ref());
         about.present();
     });
-    group.add(&about_row);
+    list_box.append(&about_row);
 
     let quit_row = ActionRow::new();
     quit_row.set_title("Quit");
+    quit_row.set_activatable(true);
     let app_q = app.clone();
     quit_row.connect_activated(move |_| {
         app_q.quit();
     });
-    group.add(&quit_row);
+    list_box.append(&quit_row);
 
-    popover.set_child(Some(&group));
+    popover.set_child(Some(&list_box));
     menu_button.set_popover(Some(&popover));
 
     (header_bar, open_button)

@@ -25,9 +25,6 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
 
     let popover = Popover::new();
 
-    let about_btn = gtk4::Button::with_label("About");
-    let quit_btn = gtk4::Button::with_label("Quit");
-
     #[allow(deprecated)]
     let about_window = adw::AboutWindow::builder()
         .application_name("acpi-scope")
@@ -38,19 +35,42 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
         .build();
 
     let about_window_clone = about_window.clone();
-    about_btn.connect_clicked(move |_| {
+    let app_clone = app.clone();
+
+    // Use ListBox with flat buttons for a menu-like appearance
+    let menu_list = ListBox::new();
+    menu_list.add_css_class("menu");
+
+    let about_item = gtk4::Button::with_label("About");
+    about_item.add_css_class("flat");
+    let quit_item = gtk4::Button::with_label("Quit");
+    quit_item.add_css_class("flat");
+
+    #[allow(deprecated)]
+    about_item.connect_clicked(move |_| {
         about_window_clone.present();
     });
 
-    let app_clone = app.clone();
-    quit_btn.connect_clicked(move |_| {
+    #[allow(deprecated)]
+    quit_item.connect_clicked(move |_| {
         app_clone.quit();
     });
 
-    let popover_box = gtk4::Box::new(Orientation::Vertical, 6);
-    popover.set_child(Some(&popover_box));
-    popover_box.append(&about_btn);
-    popover_box.append(&quit_btn);
+    let about_row = gtk4::Box::new(Orientation::Horizontal, 0);
+    about_row.set_hexpand(true);
+    about_row.set_margin_top(2);
+    about_row.set_margin_bottom(2);
+    about_row.append(&about_item);
+    menu_list.append(&about_row);
+
+    let quit_row = gtk4::Box::new(Orientation::Horizontal, 0);
+    quit_row.set_hexpand(true);
+    quit_row.set_margin_top(2);
+    quit_row.set_margin_bottom(2);
+    quit_row.append(&quit_item);
+    menu_list.append(&quit_row);
+
+    popover.set_child(Some(&menu_list));
     menu_button.set_popover(Some(&popover));
 
     let vbox = gtk4::Box::new(Orientation::Vertical, 0);

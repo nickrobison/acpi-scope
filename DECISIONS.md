@@ -43,8 +43,8 @@ Changed `read_disassembly_result` to return `Ok(String::new())` instead of an er
 ### Decision: Embed HeaderBar in content layout
 `AdwApplicationWindow` does not support `set_titlebar()` - it manages its own header bar. Instead, placed the `HeaderBar` as the first child of a vertical `Box` that serves as the window content, making it appear as a header within the window.
 
-### Decision: Use Popover with button children for menu
-Used `gtk4::Popover` with a vertical box containing simple `Button` widgets for "About" and "Quit" actions. This avoids the deprecated `AboutWindow` integration issues and provides a clean, simple menu.
+### Decision: Use PopoverMenu with flat buttons for menu
+Used `gtk4::Popover` containing a `ListBox` with `.flat` styled buttons for "About" and "Quit" actions. The flat button style combined with minimal margins provides a clean, menu-like appearance that matches libadwaita design patterns.
 
 ### Decision: Allow deprecated AboutWindow
 The libadwaita v0.9 crate still provides `AboutWindow` (deprecated in libadwaita 1.6+). Used `#[allow(deprecated)]` since upgrading to newer libadwaita isn't an option with the current gtk4 version constraints.

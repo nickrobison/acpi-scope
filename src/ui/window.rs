@@ -1,7 +1,6 @@
 use adw::prelude::*;
 use adw::{Application, ApplicationWindow, HeaderBar};
-use gtk4::{Label, ListBox, ListBoxRow, MenuButton, Orientation, TextView, TextBuffer};
-use gtk4::Popover;
+use gtk4::{Label, ListBox, ListBoxRow, MenuButton, Orientation, Popover, TextView, TextBuffer};
 
 pub fn setup_app() -> Application {
     Application::builder()
@@ -25,7 +24,6 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
     header_bar.pack_end(&menu_button);
 
     let popover = Popover::new();
-    popover.set_parent(&menu_button);
 
     let about_btn = gtk4::Button::with_label("About");
     let quit_btn = gtk4::Button::with_label("Quit");
@@ -39,26 +37,28 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
         .comments("ACPI table browser and disassembler")
         .build();
 
-    let about_weak = about_window.clone();
+    let about_window_clone = about_window.clone();
     about_btn.connect_clicked(move |_| {
-        about_weak.present();
+        about_window_clone.present();
     });
 
-    let quit_weak = app.clone();
+    let app_clone = app.clone();
     quit_btn.connect_clicked(move |_| {
-        quit_weak.quit();
+        app_clone.quit();
     });
 
-    let popover_box = gtk4::Box::new(Orientation::Vertical, 0);
+    let popover_box = gtk4::Box::new(Orientation::Vertical, 6);
     popover.set_child(Some(&popover_box));
     popover_box.append(&about_btn);
     popover_box.append(&quit_btn);
     menu_button.set_popover(Some(&popover));
 
-    window.set_titlebar(Some(&header_bar));
+    let vbox = gtk4::Box::new(Orientation::Vertical, 0);
+    window.set_content(Some(&vbox));
+    vbox.append(&header_bar);
 
     let hbox = gtk4::Box::new(Orientation::Horizontal, 0);
-    window.set_content(Some(&hbox));
+    vbox.append(&hbox);
 
     let left_pane = gtk4::Box::new(Orientation::Vertical, 0);
     left_pane.set_hexpand(false);

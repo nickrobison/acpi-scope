@@ -1,3 +1,5 @@
+pub mod namespace;
+
 use crate::messages::{OsiCall, TableInfo};
 use crate::error::{AcpiError, Result};
 use std::path::Path;

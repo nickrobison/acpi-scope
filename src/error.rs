@@ -7,6 +7,7 @@ pub enum AcpiError {
     Parse { signature: String, reason: String },
     Disasm { table: String, reason: String },
     Diff(String),
+    Namespace(String),
 }
 
 impl fmt::Display for AcpiError {
@@ -20,6 +21,7 @@ impl fmt::Display for AcpiError {
                 write!(f, "Disassembly error for {}: {}", table, reason)
             }
             AcpiError::Diff(msg) => write!(f, "Diff error: {}", msg),
+            AcpiError::Namespace(msg) => write!(f, "Namespace error: {}", msg),
         }
     }
 }

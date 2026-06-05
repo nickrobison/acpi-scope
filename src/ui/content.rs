@@ -1,9 +1,13 @@
 use adw::prelude::*;
-use gtk4::{Label, ScrolledWindow, TextView, TextBuffer};
+use gtk4::{
+    Label, ScrolledWindow, TextMark, TextView, TextBuffer,
+};
 
+#[derive(Clone)]
 pub struct ContentArea {
     pub header_label: Label,
     pub text_buffer: TextBuffer,
+    pub text_view: TextView,
     pub scrolled_window: ScrolledWindow,
 }
 
@@ -18,11 +22,24 @@ pub fn create_content_area() -> ContentArea {
     let text_buffer = TextBuffer::new(None);
     let text_view = TextView::with_buffer(&text_buffer);
     text_view.set_editable(false);
+    text_view.set_monospace(true);
     scrolled_window.set_child(Some(&text_view));
 
     ContentArea {
         header_label,
         text_buffer,
+        text_view,
         scrolled_window,
+    }
+}
+
+impl ContentArea {
+    pub fn scroll_to_line(&self, line: usize) {
+        let line = line.saturating_sub(1) as i32;
+        if let Some(start_iter) = self.text_buffer.iter_at_line(line) {
+            let mark = TextMark::new(None, false);
+            self.text_buffer.add_mark(&mark, &start_iter);
+            self.text_view.scroll_mark_onscreen(&mark);
+        }
     }
 }

@@ -38,7 +38,7 @@ diffing ACPI tables on Linux. Written in Rust.
 | 1 | ACPI table discovery | DONE |
 | 2 | Display in ColumnView | DONE |
 | 3 | Binary header parser | DONE |
-| 4 | iasl disassembly | TODO |
+| 4 | iasl disassembly | DONE |
 | 5 | Hex view | TODO |
 | 6 | Table diff | TODO |
 | 7 | _OSI scanner | TODO |

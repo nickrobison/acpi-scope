@@ -2,7 +2,7 @@
 
 ## Feature 1: ACPI Table Discovery
 
-### Decision: Use `entry.metadata()` instead of `entry.metadata`
+- Use `entry.metadata()` instead of `entry.metadata`
 When iterating over directory entries, the original code called `entry.metadata()` correctly. The initial edit accidentally changed it to `entry.metadata?` which is incorrect. The fix uses `entry.metadata()?` which properly handles the Result.
 
 ### Decision: Skip directory entries during discovery
@@ -29,3 +29,11 @@ The original spec requested ColumnView, but GTK4's ColumnView requires Selection
 
 ### Decision: ScrolledWindow for overflow
 Wrapped the ListBox in a ScrolledWindow to handle large numbers of tables gracefully.
+
+## Feature 4: iasl Disassembly
+
+### Decision: Use spawn() instead of output() for non-blocking
+Changed `start_disassembly` to use `Command::spawn()` which returns a `Child` handle, allowing the async UI to call `.wait()` on the spawned process without blocking the main thread.
+
+### Decision: Return empty string on missing DSL file
+Changed `read_disassembly_result` to return `Ok(String::new())` instead of an error when the DSL file doesn't exist, simplifying UI error handling.

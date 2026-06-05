@@ -115,7 +115,7 @@ pub fn setup_async_ui(app: &Application, tables: Vec<crate::messages::TableInfo>
             let buffer_spawn = buffer_inner.clone();
             
             gtk4::glib::spawn_future_local(async move {
-                match crate::acpi::start_disassembly(path_spawn.clone()) {
+                match crate::acpi::start_disassembly(&path_spawn) {
                     Ok(mut child) => {
                         let _ = child.wait();
                         let dsl = crate::acpi::read_disassembly_result(&path_spawn);

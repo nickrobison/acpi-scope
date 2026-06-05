@@ -37,6 +37,7 @@ pub fn setup_async_ui(app: &Application) {
     let content_toolbar = ToolbarView::new();
     let content_header = HeaderBar::new();
     content_header.set_show_title(false);
+    content_header.set_decoration_layout(Some(":"));
 
     let content_title = gtk4::Box::new(Orientation::Vertical, 0);
     content_title.set_valign(gtk4::Align::Center);
